@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>MMORPG Client</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="world" aria-label="World map" role="img"></canvas>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('world');
+      const context = canvas.getContext('2d', { alpha: false, desynchronized: true });
+
+      const worldImage = new Image();
+      worldImage.src = 'world.jpg';
+      let imageLoaded = false;
+
+      worldImage.onload = function () {
+        imageLoaded = true;
+        draw();
+      };
+
+      worldImage.onerror = function () {
+        imageLoaded = false;
+        drawPlaceholder('Missing world.jpg (expected 2048x2048)');
+      };
+
+      function resizeCanvasToDisplaySize() {
+        const dpr = window.devicePixelRatio || 1;
+        // Use the canvas's CSS size for 100vw/100vh
+        const displayWidth = Math.max(1, Math.floor(canvas.clientWidth));
+        const displayHeight = Math.max(1, Math.floor(canvas.clientHeight));
+
+        const neededWidth = Math.floor(displayWidth * dpr);
+        const neededHeight = Math.floor(displayHeight * dpr);
+
+        if (canvas.width !== neededWidth || canvas.height !== neededHeight) {
+          canvas.width = neededWidth;
+          canvas.height = neededHeight;
+          // Reset and scale so 1 unit = 1 CSS pixel for crisp rendering
+          context.setTransform(1, 0, 0, 1, 0, 0);
+          context.scale(dpr, dpr);
+        }
+      }
+
+      function clear() {
+        const dpr = window.devicePixelRatio || 1;
+        context.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+      }
+
+      function draw() {
+        resizeCanvasToDisplaySize();
+        clear();
+        // Drawing the world image at (0, 0) with no scaling shows the top-left of the map.
+        if (imageLoaded) {
+          context.imageSmoothingEnabled = false; // explicit, though we're not scaling
+          context.drawImage(worldImage, 0, 0);
+        }
+      }
+
+      function drawPlaceholder(message) {
+        resizeCanvasToDisplaySize();
+        const dpr = window.devicePixelRatio || 1;
+        context.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+        context.fillStyle = '#222';
+        context.fillRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+        context.fillStyle = '#ffcc00';
+        context.font = '16px system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, sans-serif';
+        context.fillText(message, 16, 28);
+      }
+
+      function handleResize() {
+        draw();
+      }
+
+      window.addEventListener('resize', handleResize);
+      window.addEventListener('orientationchange', handleResize);
+
+      // Initial paint
+      draw();
+    })();
+  </script>
+</body>
+</html>

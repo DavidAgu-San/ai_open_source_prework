@@ -1,0 +1,21 @@
+html, body {
+  height: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow: hidden; /* prevent scrollbars; canvas fills the viewport */
+  background: #000; /* visible when canvas doesn't cover fully before paint */
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, sans-serif;
+}
+
+#world {
+  display: block; /* remove inline gaps */
+  width: 100vw;
+  height: 100vh;
+  touch-action: none;
+}
