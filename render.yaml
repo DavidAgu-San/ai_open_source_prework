@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: scholarship-matcher
+    env: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: SCHOLARSHIPS_CSV
+        value: /app/data/scholarships.csv
+      - key: USE_WATSONX
+        value: "false"
+      - key: WATSONX_URL
+        value: https://us-south.ml.cloud.ibm.com
+      - key: WATSONX_PROJECT_ID
+        sync: false
+      - key: WATSONX_API_KEY
+        sync: false
