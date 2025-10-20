@@ -1,0 +1,7 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.9.2
+python-multipart==0.0.12
+# Optional, only if USE_WATSONX=true and keys are provided
+# Pin to a version that supports Python 3.13
+ibm-watsonx-ai==1.4.1

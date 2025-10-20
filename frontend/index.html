@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Watsonx Scholarship Matcher</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, sans-serif; }
+    body { margin: 0; background: #0b1020; color: #e7ecf3; }
+    header { padding: 20px; background: #0f152e; border-bottom: 1px solid #1e2a54; }
+    main { padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    h1 { margin: 0; font-size: 20px; }
+    form, .results { background: #11183a; padding: 16px; border-radius: 12px; border: 1px solid #1e2a54; }
+    label { display: block; margin: 10px 0 6px; font-weight: 600; }
+    input[type="text"], input[type="number"], select, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #31407a; background: #0d1330; color: #e7ecf3; }
+    button { margin-top: 14px; padding: 10px 14px; border-radius: 10px; border: 0; background: #3a63ff; color: white; font-weight: 700; cursor: pointer; }
+    button:disabled { background: #334; cursor: wait; }
+    .item { padding: 12px; border: 1px solid #2a376b; border-radius: 10px; margin-bottom: 10px; background: #0e1534; }
+    .item h3 { margin: 0 0 8px; font-size: 16px; }
+    .item a { color: #8fb1ff; text-decoration: none; }
+    .pill { display: inline-block; padding: 2px 8px; margin-right: 6px; border-radius: 999px; font-size: 12px; background: #1c2857; color: #cfe0ff; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Watsonx Scholarship Matcher</h1>
+</header>
+<main>
+  <form id="profileForm">
+    <label for="name">Name</label>
+    <input id="name" name="name" type="text" placeholder="Alex Student" />
+
+    <label for="gpa">GPA</label>
+    <input id="gpa" name="gpa" type="number" step="0.01" min="0" max="4" placeholder="3.6" />
+
+    <label for="major">Major</label>
+    <input id="major" name="major" type="text" placeholder="Computer Science" />
+
+    <label for="interests">Interests (comma-separated)</label>
+    <input id="interests" name="interests" type="text" placeholder="AI, Robotics, Research" />
+
+    <label for="location">Location</label>
+    <input id="location" name="location" type="text" placeholder="CA" />
+
+    <label for="financial_need">Financial Need</label>
+    <select id="financial_need" name="financial_need">
+      <option value="">--</option>
+      <option value="true">Yes</option>
+      <option value="false">No</option>
+    </select>
+
+    <button type="submit">Find matches</button>
+  </form>
+  <div class="results">
+    <h2>Results</h2>
+    <div id="results"></div>
+  </div>
+</main>
+<script>
+const form = document.getElementById('profileForm');
+const resultsEl = document.getElementById('results');
+
+function apiBase() {
+  const env = localStorage.getItem('apiBase') || '';
+  return env || (location.hostname === 'localhost' ? 'http://localhost:8000' : '');
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const formData = new FormData(form);
+  const profile = {
+    name: formData.get('name') || null,
+    gpa: formData.get('gpa') ? parseFloat(formData.get('gpa')) : null,
+    major: formData.get('major') || null,
+    interests: (formData.get('interests') || '').split(',').map(s => s.trim()).filter(Boolean),
+    location: formData.get('location') || null,
+    financial_need: formData.get('financial_need') === '' ? null : (formData.get('financial_need') === 'true')
+  };
+
+  resultsEl.innerHTML = 'Loading...';
+  try {
+    const res = await fetch(`${apiBase()}/match`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(profile)
+    });
+    if (!res.ok) throw new Error('Request failed');
+    const data = await res.json();
+    renderResults(data.matches || []);
+  } catch (err) {
+    resultsEl.innerHTML = `<div class="item">Error: ${err.message}</div>`;
+  }
+});
+
+function renderResults(matches) {
+  if (!matches.length) {
+    resultsEl.innerHTML = '<div class="item">No matches found</div>';
+    return;
+  }
+  resultsEl.innerHTML = matches.map(s => `
+    <div class="item">
+      <h3>${s.name}</h3>
+      <div class="row">
+        ${s.amount ? `<span class="pill">$${s.amount}</span>` : ''}
+        ${s.min_gpa ? `<span class="pill">Min GPA ${s.min_gpa}</span>` : ''}
+        ${s.location ? `<span class="pill">${s.location}</span>` : ''}
+        ${s.need_based === true ? `<span class="pill">Need-based</span>` : ''}
+      </div>
+      ${Array.isArray(s.majors) && s.majors.length ? `<div>Majors: ${s.majors.join(', ')}</div>` : ''}
+      ${Array.isArray(s.interests) && s.interests.length ? `<div>Interests: ${s.interests.join(', ')}</div>` : ''}
+      ${s.url ? `<div><a href="${s.url}" target="_blank" rel="noopener noreferrer">Learn more</a></div>` : ''}
+    </div>
+  `).join('');
+}
+</script>
+</body>
+</html>

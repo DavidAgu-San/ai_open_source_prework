@@ -1,0 +1,11 @@
+id,name,min_gpa,majors,interests,location,need_based,amount,url
+1,STEM Excellence Scholarship,3.5,Computer Science|Engineering|Mathematics,AI|Robotics|Research,CA,true,5000,https://example.com/stem
+2,Community Leadership Award,3.0,Any,Leadership|Community Service,NY,false,2000,https://example.com/leadership
+3,Arts Creativity Grant,2.5,Arts|Design|Music,Art|Design|Music,TX,false,3000,https://example.com/arts
+4,Women in Tech Scholarship,3.2,Computer Science|Information Systems,AI|Web|Mobile,CA,true,8000,https://example.com/wit
+5,First-Gen College Fund,2.8,Any,Community|Mentorship,CA,true,4000,https://example.com/firstgen
+6,Environmental Stewardship Award,3.0,Environmental Science|Biology,Environment|Sustainability,WA,false,3500,https://example.com/env
+7,Healthcare Heroes Scholarship,3.3,Nursing|Biology|Pre-Med,Healthcare|Research,FL,false,6000,https://example.com/health
+8,Data Science Fellowship,3.7,Computer Science|Statistics,Data|AI|ML,Remote,false,10000,https://example.com/datascience
+9,Humanities Research Grant,3.1,History|Philosophy|Literature,Research|Writing,MA,false,2500,https://example.com/humanities
+10,Tech for Good Grant,3.0,Computer Science|Design,Social Impact|Nonprofit,Remote,true,7000,https://example.com/techforgood
